@@ -5,403 +5,411 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Slab — Pocket SSD</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f3f0ea; --ink:#16140f; --mute:#6b665c; --line:#dcd6cb; --card:#fbfaf7;
-  --accent:#b8893c; --accent-soft:#efe3cc;
-  --serif:"Fraunces",Georgia,serif; --sans:"Inter",system-ui,sans-serif;
+  --bg:#05060a; --ink:#eef1f7; --mute:#8a90a0; --line:rgba(255,255,255,.08); --glass:rgba(255,255,255,.035);
+  --a:#e0b46a; --a2:#ff8a3d; --glow:rgba(224,180,106,.45);
+  --sans:"Geist",system-ui,sans-serif; --mono:"Geist Mono",ui-monospace,monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;transition:background .6s}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 img{display:block;max-width:100%}
-a{color:inherit}
-.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+::selection{background:var(--a);color:#000}
 
-/* bar */
-.bar{background:var(--ink);color:#f3f0ea;font-size:13px;text-align:center;padding:9px 16px;letter-spacing:.02em}
-.bar b{color:var(--accent-soft)}
-nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
-.logo{font:600 22px var(--serif);letter-spacing:-.02em;text-decoration:none}
-.logo i{font-style:normal;color:var(--accent);transition:color .6s}
-nav ul{display:flex;gap:30px;list-style:none;font-size:14px}
-nav ul a{text-decoration:none;color:var(--mute)} nav ul a:hover{color:var(--ink)}
-.cartbtn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;padding:8px 16px;font-size:14px;background:var(--card);cursor:pointer}
-.cartbtn span{background:var(--ink);color:var(--bg);border-radius:99px;min-width:22px;height:22px;display:grid;place-items:center;font-size:12px;transition:transform .3s}
-.cartbtn span.pop{transform:scale(1.35)}
+/* background layers */
+#field{position:fixed;inset:0;z-index:-2;width:100%;height:100%}
+.aurora{position:fixed;inset:-20%;z-index:-3;background:
+  radial-gradient(40% 35% at 75% 20%,var(--glow),transparent 70%),
+  radial-gradient(35% 30% at 15% 70%,rgba(80,110,255,.18),transparent 70%),var(--bg);
+  filter:blur(40px);transition:background .8s;animation:drift 22s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(-4%,3%) scale(1.08)}}
+.grain{position:fixed;inset:0;z-index:50;pointer-events:none;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* nav */
+nav{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:40;width:min(1180px,calc(100% - 32px));display:flex;align-items:center;justify-content:space-between;padding:10px 10px 10px 22px;border-radius:99px;background:rgba(10,12,18,.55);backdrop-filter:blur(20px) saturate(160%);border:1px solid var(--line)}
+.logo{font-weight:700;font-size:20px;letter-spacing:-.04em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:8px}
+.logo i{width:10px;height:10px;border-radius:3px;background:var(--a);box-shadow:0 0 14px var(--a);transition:.6s}
+nav ul{display:flex;gap:28px;list-style:none;font-size:14px}
+nav a{color:var(--mute);text-decoration:none;transition:color .2s} nav a:hover{color:var(--ink)}
+.cartbtn{display:flex;gap:10px;align-items:center;background:var(--ink);color:#000;border:none;border-radius:99px;padding:10px 18px;font:600 14px var(--sans);cursor:pointer}
+.cartbtn span{background:#000;color:var(--ink);border-radius:99px;min-width:22px;height:22px;display:grid;place-items:center;font-size:12px;transition:transform .3s}
+.cartbtn span.pop{transform:scale(1.4)}
 
 /* hero */
-.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;padding:56px 0 80px}
-.stage{position:relative;aspect-ratio:1;border-radius:32px;background:radial-gradient(120% 90% at 50% 40%,#fff 0%,var(--card) 45%,var(--accent-soft) 100%);overflow:hidden;transition:background .6s;perspective:1000px}
-.stage .glow{position:absolute;inset:auto 15% 8% 15%;height:40px;background:radial-gradient(closest-side,rgba(0,0,0,.22),transparent);filter:blur(6px)}
-.stage img{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain;mix-blend-mode:multiply;transition:opacity .45s,transform .25s ease-out}
-.stage img.out{opacity:0}
-.stage .tag{position:absolute;top:22px;left:22px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:600;letter-spacing:.06em;padding:7px 12px;border-radius:99px}
-.thumbs{display:flex;gap:12px;margin-top:16px}
-.thumbs button{flex:1;aspect-ratio:1;border:1.5px solid var(--line);border-radius:16px;background:var(--card);cursor:pointer;padding:8px;transition:border-color .2s,transform .2s}
-.thumbs button:hover{transform:translateY(-2px)}
-.thumbs button.on{border-color:var(--ink)}
-.thumbs img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px;padding-top:110px;padding-bottom:60px}
+.chip{display:inline-flex;align-items:center;gap:10px;font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);background:var(--glass);border-radius:99px;padding:7px 14px 7px 9px}
+.chip b{background:var(--a);color:#000;border-radius:99px;padding:2px 8px;font-weight:600;transition:.6s}
+h1{font-weight:600;font-size:clamp(52px,7.4vw,112px);line-height:.92;letter-spacing:-.055em;margin:26px 0 24px}
+h1 .grad{background:linear-gradient(100deg,var(--ink) 10%,var(--a) 45%,var(--a2) 60%,var(--ink) 90%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:-250% 0}}
+.split span{display:inline-block;opacity:0;transform:translateY(60%) rotate(4deg);filter:blur(8px);animation:rise .9s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes rise{to{opacity:1;transform:none;filter:none}}
+.lede{color:var(--mute);font-size:19px;max-width:30em}
 
-.eyebrow{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);transition:color .6s}
-h1{font:400 clamp(40px,5.2vw,68px)/1.02 var(--serif);letter-spacing:-.03em;margin:14px 0 18px}
-h1 em{font-style:italic;color:var(--accent);transition:color .6s}
-.lede{color:var(--mute);font-size:18px;max-width:30em}
-.rating{display:flex;gap:10px;align-items:center;margin:22px 0;font-size:14px;color:var(--mute)}
-.price{display:flex;align-items:baseline;gap:14px;margin:26px 0 6px}
-.price strong{font:600 44px var(--serif);letter-spacing:-.02em}
-.price s{color:var(--mute);font-size:20px}
-.price .save{background:var(--accent-soft);color:var(--ink);font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;transition:background .6s}
-.small{font-size:13px;color:var(--mute)}
+.stage{position:relative;aspect-ratio:1;perspective:1200px}
+.ring{position:absolute;inset:8%;border-radius:50%;border:1px solid var(--line);animation:spin 40s linear infinite}
+.ring::before{content:"";position:absolute;top:-4px;left:50%;width:8px;height:8px;border-radius:50%;background:var(--a);box-shadow:0 0 18px var(--a)}
+.ring.r2{inset:18%;animation-duration:26s;animation-direction:reverse;border-style:dashed}
+.ring.r3{inset:-2%;opacity:.5;animation-duration:70s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.halo{position:absolute;inset:22%;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 65%);filter:blur(30px);transition:.8s;animation:pulse 4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.12);opacity:.75}}
+.prod{position:absolute;inset:16%;transform-style:preserve-3d;transition:transform .2s ease-out;animation:float 6s ease-in-out infinite}
+@keyframes float{50%{translate:0 -14px}}
+.prod img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 50px 60px rgba(0,0,0,.7));transition:opacity .4s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.prod img.out{opacity:0;transform:scale(.9) rotate(-6deg)}
+.readout{position:absolute;font:500 11px var(--mono);color:var(--mute);letter-spacing:.06em;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(10,12,18,.6);backdrop-filter:blur(10px)}
+.readout b{display:block;color:var(--ink);font-size:14px;letter-spacing:0}
+.ro1{top:12%;left:0}.ro2{bottom:16%;right:0}.ro3{bottom:6%;left:8%}
 
-.opt{margin:26px 0 10px}
-.opt label{display:block;font-size:13px;font-weight:600;margin-bottom:10px}
-.opt label span{font-weight:400;color:var(--mute)}
-.swatches{display:flex;gap:12px}
-.sw{width:42px;height:42px;border-radius:50%;border:none;cursor:pointer;position:relative;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
-.sw::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1.5px solid transparent;transition:border-color .2s}
+.buybox{margin-top:30px;padding:22px;border-radius:24px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);max-width:520px}
+.price{display:flex;align-items:baseline;gap:14px}
+.price strong{font-size:46px;font-weight:600;letter-spacing:-.04em}
+.price s{color:var(--mute);font-size:18px}
+.price em{font:500 12px var(--mono);font-style:normal;color:#000;background:var(--a);padding:4px 9px;border-radius:99px;transition:.6s}
+.row{display:flex;align-items:center;justify-content:space-between;margin:18px 0 16px;font-size:14px;color:var(--mute)}
+.row b{color:var(--ink);font-weight:500}
+.swatches{display:flex;gap:10px}
+.sw{width:30px;height:30px;border-radius:50%;border:none;cursor:pointer;position:relative;transition:transform .2s}
+.sw:hover{transform:scale(1.12)}
+.sw::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1.5px solid transparent;transition:.2s}
 .sw.on::after{border-color:var(--ink)}
-.sw[data-c=black]{background:linear-gradient(135deg,#4a4a4a,#111)}
-.sw[data-c=golden]{background:linear-gradient(135deg,#e3c58e,#a87b34)}
-.sw[data-c=blue]{background:linear-gradient(135deg,#6fb6e6,#1f6fa8)}
-.sw[data-c=red]{background:linear-gradient(135deg,#ec5a52,#a8171a)}
+.sw[data-c=golden]{background:linear-gradient(135deg,#f0d29a,#a87b34)}
+.sw[data-c=black]{background:linear-gradient(135deg,#5a5a5f,#111)}
+.sw[data-c=blue]{background:linear-gradient(135deg,#7cc4f2,#1f6fa8)}
+.sw[data-c=red]{background:linear-gradient(135deg,#ff6b62,#a8171a)}
+.buy{display:flex;gap:10px}
+.qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:16px}
+.qty button{width:40px;height:54px;background:none;border:none;color:var(--mute);font-size:20px;cursor:pointer}
+.qty output{width:22px;text-align:center;font:500 15px var(--mono)}
+.add{flex:1;height:56px;border:none;border-radius:16px;font:600 16px var(--sans);cursor:pointer;color:#000;background:linear-gradient(100deg,var(--a),var(--a2));position:relative;overflow:hidden;transition:transform .15s,box-shadow .3s;box-shadow:0 10px 40px -10px var(--glow)}
+.add::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-100%);animation:sweep 3.2s ease-in-out infinite}
+@keyframes sweep{60%,100%{transform:translateX(100%)}}
+.add:hover{transform:translateY(-2px);box-shadow:0 18px 50px -10px var(--glow)}
+.trust{display:flex;gap:18px;margin-top:14px;font:400 12px var(--mono);color:var(--mute)}
+.trust span::before{content:"● ";color:#3ddc84}
 
-.buy{display:flex;gap:12px;margin-top:22px}
-.qty{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:99px;background:var(--card)}
-.qty button{width:44px;height:54px;border:none;background:none;font-size:20px;cursor:pointer;color:var(--mute)}
-.qty output{width:24px;text-align:center;font-weight:600}
-.add{flex:1;height:58px;border:none;border-radius:99px;background:var(--ink);color:var(--bg);font:600 16px var(--sans);cursor:pointer;transition:transform .15s,background .3s;position:relative;overflow:hidden}
-.add:hover{transform:translateY(-1px)}
-.add:active{transform:scale(.98)}
-.add.done{background:var(--accent)}
-.perks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
-.perks div{border:1px solid var(--line);border-radius:14px;padding:12px;font-size:13px;color:var(--mute);background:var(--card)}
-.perks b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
-
-/* marquee */
-.marq{border-block:1px solid var(--line);overflow:hidden;white-space:nowrap;padding:18px 0;background:var(--card)}
-.marq div{display:inline-block;animation:mq 38s linear infinite;font:400 24px var(--serif);color:var(--mute)}
-.marq div span{margin:0 28px}
-.marq div span:nth-child(even){color:var(--accent);transition:color .6s}
+/* ticker */
+.ticker{border-block:1px solid var(--line);overflow:hidden;white-space:nowrap;padding:20px 0;font:500 13px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);background:rgba(255,255,255,.015)}
+.ticker div{display:inline-block;animation:mq 30s linear infinite}
+.ticker span{margin:0 26px}.ticker i{color:var(--a);font-style:normal;transition:.6s}
 @keyframes mq{to{transform:translateX(-50%)}}
 
-/* sections */
-section{padding:110px 0}
-.head{max-width:660px;margin-bottom:56px}
-h2{font:400 clamp(34px,4vw,52px)/1.06 var(--serif);letter-spacing:-.025em;margin-top:12px}
-h2 em{font-style:italic;color:var(--accent);transition:color .6s}
-.head p{color:var(--mute);font-size:18px;margin-top:16px}
+section{padding:140px 0}
+.kicker{font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--a);transition:color .6s}
+h2{font-weight:600;font-size:clamp(40px,5vw,76px);line-height:.98;letter-spacing:-.045em;margin-top:16px}
+h2 span{color:var(--mute)}
+.head{max-width:760px;margin-bottom:64px}
+.head p{color:var(--mute);font-size:18px;margin-top:18px;max-width:34em}
 
-.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:30px;position:relative;overflow:hidden;min-height:240px}
-.tile h3{font:600 22px/1.2 var(--serif);letter-spacing:-.01em;margin-bottom:8px}
-.tile p{color:var(--mute);font-size:15px;max-width:28em}
-.t1{grid-column:span 4;background:var(--ink);color:var(--bg);min-height:400px}
-.t1 p{color:#a9a397}
-.t1 img{position:absolute;right:-6%;bottom:-8%;width:62%;transform:rotate(-8deg);filter:drop-shadow(0 30px 40px rgba(0,0,0,.5))}
-.t1 .big{font:400 96px/1 var(--serif);letter-spacing:-.04em;margin-top:40px;color:var(--accent-soft)}
-.t2{grid-column:span 2}
-.t3,.t4,.t5{grid-column:span 2}
-.t6{grid-column:span 6;display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center;padding:0}
-.t6 .txt{padding:44px}
-.t6 img{width:100%;height:100%;object-fit:cover;min-height:380px}
-.icon{width:46px;height:46px;border-radius:14px;background:var(--accent-soft);display:grid;place-items:center;margin-bottom:46px;transition:background .6s}
-.icon svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:1.7}
-.meter{height:8px;background:var(--line);border-radius:99px;margin-top:22px;overflow:hidden}
-.meter i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width 1.6s cubic-bezier(.2,.8,.2,1),background .6s}
-.in .meter i{width:var(--w)}
-.os{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-.os span{font-size:13px;border:1px solid var(--line);border-radius:99px;padding:6px 12px;background:var(--bg)}
+/* gallery */
+.gal{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:18px}
+.shot{position:relative;border-radius:28px;overflow:hidden;border:1px solid var(--line);aspect-ratio:928/1152}
+.shot:first-child{grid-row:span 2;aspect-ratio:auto}
+.shot img{width:100%;height:100%;object-fit:cover;transform:scale(1.12);transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.shot.in img{transform:scale(1)}
+.shot:hover img{transform:scale(1.05)}
+.shot figcaption{position:absolute;left:16px;bottom:16px;font:500 12px var(--mono);letter-spacing:.06em;padding:8px 12px;border-radius:12px;background:rgba(5,6,10,.55);backdrop-filter:blur(12px);border:1px solid var(--line)}
+.shot.wide{grid-column:span 2;aspect-ratio:16/10}
 
-/* how */
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
-.step{border-top:1.5px solid var(--ink);padding-top:22px}
-.step::before{counter-increment:s;content:"0" counter(s);font:400 54px/1 var(--serif);color:var(--accent);display:block;margin-bottom:18px;transition:color .6s}
-.step h3{font:600 20px var(--serif);margin-bottom:6px}
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
+.card{grid-column:span 4;position:relative;border-radius:28px;padding:32px;background:var(--glass);border:1px solid var(--line);overflow:hidden;min-height:280px;isolation:isolate}
+.card::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.07),transparent 45%);opacity:0;transition:opacity .3s}
+.card:hover::before{opacity:1}
+.card h3{font-size:24px;font-weight:600;letter-spacing:-.03em;margin-bottom:8px}
+.card p{color:var(--mute);font-size:15px}
+.c-wide{grid-column:span 8}
+.big{font-weight:600;font-size:clamp(70px,9vw,140px);letter-spacing:-.06em;line-height:.9;background:linear-gradient(180deg,var(--ink),rgba(255,255,255,.15));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;border:1px solid var(--line);background:rgba(255,255,255,.04);margin-bottom:60px}
+.ico svg{width:20px;height:20px;stroke:var(--a);fill:none;stroke-width:1.6;transition:.6s}
+/* transfer sim */
+.xfer{margin-top:28px;font:400 13px var(--mono);color:var(--mute)}
+.xfer .f{display:flex;justify-content:space-between;margin-bottom:8px}
+.bar{height:6px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--a),var(--a2));box-shadow:0 0 16px var(--a)}
+.os{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.os span{font:400 12px var(--mono);border:1px solid var(--line);border-radius:99px;padding:6px 12px;color:var(--ink)}
+.c-img{padding:0;display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
+.c-img .t{padding:36px}
+.c-img img{width:100%;height:100%;object-fit:cover}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.step{padding:30px;border-radius:24px;border:1px solid var(--line);background:var(--glass)}
+.step .n{font:500 13px var(--mono);color:var(--a);transition:.6s}
+.step h3{font-size:26px;font-weight:600;letter-spacing:-.03em;margin:40px 0 6px}
 .step p{color:var(--mute)}
 
-/* specs */
-.specs{display:grid;grid-template-columns:.9fr 1.1fr;gap:60px;align-items:start}
-.specs img{border-radius:26px;background:var(--card);border:1px solid var(--line)}
-table{width:100%;border-collapse:collapse}
-td{padding:18px 0;border-bottom:1px solid var(--line);vertical-align:top}
-td:first-child{color:var(--mute);width:42%}
-td:last-child{font-weight:500}
+/* specs terminal */
+.term{border-radius:24px;border:1px solid var(--line);background:rgba(8,10,16,.8);overflow:hidden;font:400 15px var(--mono)}
+.term .top{display:flex;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.term .top i{width:11px;height:11px;border-radius:50%;background:#2a2e38}
+.term .top span{margin-left:auto;color:var(--mute);font-size:12px}
+.term dl{display:grid;grid-template-columns:200px 1fr;padding:12px 28px 24px}
+.term dt,.term dd{padding:14px 0;border-bottom:1px dashed var(--line)}
+.term dt{color:var(--mute)}
+.term dt::before{content:"› ";color:var(--a)}
 
-/* colours strip */
+/* colors */
 .colors{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-.colors button{border:1px solid var(--line);background:var(--card);border-radius:22px;padding:20px 20px 18px;cursor:pointer;text-align:left;font:500 15px var(--sans);transition:transform .25s,box-shadow .25s}
-.colors button:hover{transform:translateY(-4px);box-shadow:0 18px 40px -20px rgba(0,0,0,.3)}
-.colors img{aspect-ratio:1;object-fit:contain;mix-blend-mode:multiply;margin-bottom:10px}
+.colors button{position:relative;border:1px solid var(--line);background:var(--glass);border-radius:24px;padding:26px 22px 20px;cursor:pointer;color:var(--ink);text-align:left;font:500 15px var(--sans);transition:transform .3s,border-color .3s}
+.colors button:hover{transform:translateY(-6px);border-color:rgba(255,255,255,.25)}
+.colors img{aspect-ratio:1;object-fit:contain;margin-bottom:14px;filter:drop-shadow(0 20px 25px rgba(0,0,0,.6));transition:transform .5s}
+.colors button:hover img{transform:rotate(-6deg) scale(1.05)}
+.colors small{display:block;font:400 12px var(--mono);color:var(--mute)}
 
 /* faq */
-details{border-bottom:1px solid var(--line);padding:22px 0}
-summary{cursor:pointer;list-style:none;font:600 19px var(--serif);display:flex;justify-content:space-between;gap:20px}
-summary::after{content:"+";font:300 26px/1 var(--sans);transition:transform .3s}
+details{border-bottom:1px solid var(--line);padding:24px 0}
+summary{cursor:pointer;list-style:none;font-size:20px;font-weight:500;letter-spacing:-.02em;display:flex;justify-content:space-between}
+summary::after{content:"+";color:var(--a);font-size:24px;transition:transform .3s}
 details[open] summary::after{transform:rotate(45deg)}
 details p{color:var(--mute);margin-top:12px;max-width:44em}
 
 /* final */
-.final{background:var(--ink);color:var(--bg);border-radius:36px;padding:80px 60px;display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center;overflow:hidden;position:relative}
-.final h2{color:var(--bg)}
-.final p{color:#a9a397;margin-top:16px;font-size:18px}
-.final .add{background:var(--accent);color:var(--ink);max-width:320px;margin-top:28px}
-.final img{filter:drop-shadow(0 30px 50px rgba(0,0,0,.6));transform:rotate(10deg)}
-footer{padding:50px 0 120px;color:var(--mute);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.final{position:relative;border-radius:40px;overflow:hidden;border:1px solid var(--line);padding:100px 60px;text-align:center;background:radial-gradient(60% 80% at 50% 100%,var(--glow),transparent 70%),rgba(255,255,255,.02)}
+.final h2{font-size:clamp(48px,7vw,110px)}
+.final p{color:var(--mute);font-size:19px;margin:18px auto 34px}
+.final .add{max-width:340px;margin:0 auto;display:block}
+.final img{width:min(360px,60%);margin:50px auto 0;filter:drop-shadow(0 40px 50px rgba(0,0,0,.7));animation:float 6s ease-in-out infinite}
+footer{padding:50px 0 130px;color:var(--mute);font:400 12px var(--mono);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 
-/* sticky buy bar */
-.sticky{position:fixed;left:50%;bottom:18px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 8px 8px 22px;display:flex;align-items:center;gap:18px;box-shadow:0 20px 50px -10px rgba(0,0,0,.45);transition:transform .45s cubic-bezier(.2,.8,.2,1);z-index:30;font-size:14px}
+/* sticky + toast */
+.sticky{position:fixed;left:50%;bottom:18px;transform:translate(-50%,160%);z-index:45;display:flex;align-items:center;gap:16px;padding:8px 8px 8px 12px;border-radius:99px;background:rgba(10,12,18,.7);backdrop-filter:blur(20px);border:1px solid var(--line);transition:transform .5s cubic-bezier(.2,.8,.2,1);font-size:14px}
 .sticky.show{transform:translate(-50%,0)}
-.sticky b{font:600 18px var(--serif)}
-.sticky .dot{width:14px;height:14px;border-radius:50%}
-.sticky button{border:none;background:var(--accent);color:var(--ink);font:600 14px var(--sans);border-radius:99px;padding:12px 22px;cursor:pointer}
-
-.toast{position:fixed;top:84px;right:24px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 18px;display:flex;gap:12px;align-items:center;box-shadow:0 20px 40px -20px rgba(0,0,0,.35);transform:translateX(130%);transition:transform .45s cubic-bezier(.2,.8,.2,1);z-index:40;font-size:14px}
+.sticky img{width:40px;height:40px;object-fit:contain}
+.sticky b{font-weight:600}
+.sticky button{border:none;border-radius:99px;padding:12px 22px;font:600 14px var(--sans);color:#000;background:linear-gradient(100deg,var(--a),var(--a2));cursor:pointer}
+.toast{position:fixed;top:90px;right:24px;z-index:60;display:flex;gap:12px;align-items:center;padding:12px 18px 12px 12px;border-radius:18px;background:rgba(10,12,18,.8);backdrop-filter:blur(20px);border:1px solid var(--line);transform:translateX(140%);transition:transform .5s cubic-bezier(.2,.8,.2,1);font-size:14px}
 .toast.show{transform:none}
-.toast img{width:46px;height:46px;object-fit:contain;mix-blend-mode:multiply}
+.toast img{width:46px;height:46px;object-fit:contain}
+.toast small{display:block;color:var(--mute);font:400 12px var(--mono)}
 
-.reveal{opacity:0;transform:translateY(28px);transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1)}
-.reveal.in{opacity:1;transform:none}
+.rv{opacity:0;transform:translateY(40px);filter:blur(6px);transition:opacity 1s,transform 1s cubic-bezier(.2,.8,.2,1),filter 1s}
+.rv.in{opacity:1;transform:none;filter:none}
 
-@media (max-width:900px){
-  .hero,.specs,.final,.t6{grid-template-columns:1fr}
+@media (max-width:960px){
   nav ul{display:none}
-  .bento{grid-template-columns:1fr}
-  .t1,.t2,.t3,.t4,.t5,.t6{grid-column:auto}
-  .t1 img{position:static;width:80%;margin:20px auto 0}
-  .steps,.colors{grid-template-columns:1fr 1fr}
-  .final{padding:50px 28px}
-  section{padding:76px 0}
+  .hero{grid-template-columns:1fr;padding-top:100px}
+  .stage{max-width:520px;margin:0 auto;width:100%}
+  .gal{grid-template-columns:1fr 1fr}.shot:first-child{grid-column:span 2;grid-row:auto;aspect-ratio:928/1152}
+  .bento{grid-template-columns:1fr}.card,.c-wide{grid-column:auto}
+  .c-img{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}.colors{grid-template-columns:1fr 1fr}
+  .term dl{grid-template-columns:1fr}.term dt{border:none;padding-bottom:0}
+  .final{padding:70px 24px}
+  section{padding:90px 0}
 }
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv,.split span{opacity:1;transform:none;filter:none}}
 </style>
 </head>
 <body>
+<div class="aurora" id="aurora"></div>
+<canvas id="field"></canvas>
+<div class="grain"></div>
 
-<div class="bar">Holiday price — <b>50% off</b> while stock lasts · Free shipping on every order</div>
+<nav>
+  <a class="logo" href="#">slab<i></i></a>
+  <ul><li><a href="#look">Look</a></li><li><a href="#tech">Tech</a></li><li><a href="#specs">Specs</a></li><li><a href="#faq">FAQ</a></li></ul>
+  <button class="cartbtn" onclick="document.getElementById('top').scrollIntoView({behavior:'smooth'})">Cart <span id="count">0</span></button>
+</nav>
 
-<nav><div class="wrap">
-  <a class="logo" href="#">slab<i>.</i></a>
-  <ul><li><a href="#features">Features</a></li><li><a href="#how">How it works</a></li><li><a href="#specs">Specs</a></li><li><a href="#faq">FAQ</a></li></ul>
-  <button class="cartbtn" onclick="document.getElementById('buy').scrollIntoView({behavior:'smooth'})">Cart <span id="count">0</span></button>
-</div></nav>
-
-<header class="wrap hero" id="buy">
+<header class="wrap hero" id="top">
   <div>
-    <div class="stage" id="stage">
-      <span class="tag">−50%</span>
-      <div class="glow"></div>
-      <img id="main" src="img/g15.jpg" alt="Slab portable SSD">
+    <span class="chip"><b>−50%</b> Holiday drop · 2026 edition</span>
+    <h1 class="split" id="h1">Your whole life.<br><span class="grad">Pocket-sized.</span></h1>
+    <p class="lede rv">A brushed-aluminium solid-state drive, thinner than your phone. Plug it in — it just works on every screen you own.</p>
+
+    <div class="buybox rv">
+      <div class="price"><strong id="price">$55</strong><s>$110</s><em>SAVE $55</em></div>
+      <div class="row"><span>Finish · <b id="cname">Golden</b></span>
+        <div class="swatches">
+          <button class="sw" data-c="golden" aria-label="Golden"></button>
+          <button class="sw" data-c="black" aria-label="Black"></button>
+          <button class="sw" data-c="blue" aria-label="Blue"></button>
+          <button class="sw" data-c="red" aria-label="Red"></button>
+        </div>
+      </div>
+      <div class="buy">
+        <div class="qty"><button id="minus" aria-label="Less">−</button><output id="q">1</output><button id="plus" aria-label="More">+</button></div>
+        <button class="add" id="add">Add to cart — $55</button>
+      </div>
+      <div class="trust"><span>In stock</span><span>Free shipping</span><span>30-day returns</span></div>
     </div>
-    <div class="thumbs" id="thumbs"></div>
   </div>
 
-  <div>
-    <div class="eyebrow">Portable SSD · USB 3.2 Gen 2</div>
-    <h1>Your files, <em>in your pocket.</em></h1>
-    <p class="lede">A slim brushed-aluminium drive for photos, video and backups. Plug it in. It just works — on Windows, Mac, Android, iPad and consoles.</p>
-
-    <div class="price"><strong>$55</strong><s>$110</s><span class="save">You save $55</span></div>
-    <div class="small">Taxes included. Ships in 1–2 business days.</div>
-
-    <div class="opt">
-      <label>Colour: <span id="cname">Golden</span></label>
-      <div class="swatches" id="swatches">
-        <button class="sw" data-c="golden" aria-label="Golden"></button>
-        <button class="sw" data-c="black" aria-label="Black"></button>
-        <button class="sw" data-c="blue" aria-label="Blue"></button>
-        <button class="sw" data-c="red" aria-label="Red"></button>
-      </div>
-    </div>
-
-    <div class="buy">
-      <div class="qty"><button id="minus" aria-label="Less">−</button><output id="q">1</output><button id="plus" aria-label="More">+</button></div>
-      <button class="add" id="add">Add to cart — $55</button>
-    </div>
-
-    <div class="perks">
-      <div><b>Free shipping</b>Tracked delivery</div>
-      <div><b>30-day returns</b>No questions asked</div>
-      <div><b>Secure checkout</b>All major cards</div>
-    </div>
+  <div class="stage" id="stage">
+    <div class="ring r3"></div><div class="ring"></div><div class="ring r2"></div>
+    <div class="halo"></div>
+    <div class="prod" id="prod"><img id="main" src="img/cut_g15.png" alt="Slab portable SSD"></div>
+    <div class="readout ro1">INTERFACE<b>USB 3.2 Gen 2</b></div>
+    <div class="readout ro2">MEMORY<b>3D NAND flash</b></div>
+    <div class="readout ro3">BODY<b>Aluminium · CNC</b></div>
   </div>
 </header>
 
-<div class="marq"><div>
-  <span>Photos</span><span>4K video</span><span>Game libraries</span><span>Backups</span><span>Music</span><span>Projects</span><span>Travel</span><span>School work</span>
-  <span>Photos</span><span>4K video</span><span>Game libraries</span><span>Backups</span><span>Music</span><span>Projects</span><span>Travel</span><span>School work</span>
+<div class="ticker"><div>
+  <span>Photos</span><i>✦</i><span>4K video</span><i>✦</i><span>Game libraries</span><i>✦</i><span>Backups</span><i>✦</i><span>Music</span><i>✦</i><span>Projects</span><i>✦</i><span>Travel</span><i>✦</i>
+  <span>Photos</span><i>✦</i><span>4K video</span><i>✦</i><span>Game libraries</span><i>✦</i><span>Backups</span><i>✦</i><span>Music</span><i>✦</i><span>Projects</span><i>✦</i><span>Travel</span><i>✦</i>
 </div></div>
 
-<section id="features"><div class="wrap">
-  <div class="head reveal">
-    <div class="eyebrow">Why Slab</div>
-    <h2>Small enough to forget. <em>Fast enough to notice.</em></h2>
-    <p>No spinning disk inside. That means quicker transfers, no clicking, and a drive that does not mind a bumpy bag.</p>
+<section id="look"><div class="wrap">
+  <div class="head rv"><div class="kicker">// In the wild</div><h2>Goes where you go. <span>Holds what matters.</span></h2></div>
+  <div class="gal">
+    <figure class="shot rv"><img src="img/ssd_desk_gold.jpg" alt="Gold drive plugged into a laptop on a desk" loading="lazy"><figcaption>DESK · GOLDEN</figcaption></figure>
+    <figure class="shot rv"><img src="img/ssd_hand_black.jpg" alt="Black drive held in a hand" loading="lazy"><figcaption>POCKET · BLACK</figcaption></figure>
+    <figure class="shot rv"><img src="img/ssd_travel_blue.jpg" alt="Blue drive in a camera bag" loading="lazy"><figcaption>TRAVEL · BLUE</figcaption></figure>
+    <figure class="shot wide rv"><img src="img/d15.jpg" alt="Exploded view of the drive" loading="lazy" style="object-position:center 40%"><figcaption>INSIDE · NO MOVING PARTS</figcaption></figure>
   </div>
+</div></section>
 
+<section id="tech" style="padding-top:0"><div class="wrap">
+  <div class="head rv"><div class="kicker">// Under the metal</div><h2>Solid state. <span>Zero drama.</span></h2><p>No spinning disk inside. Faster copies, no clicking, and a drive that shrugs off a bumpy bag.</p></div>
   <div class="bento">
-    <div class="tile t1 reveal">
-      <div class="eyebrow">Interface</div>
-      <div class="big">USB 3.2</div>
-      <h3 style="margin-top:14px">Gen 2 speed class.</h3>
-      <p>Move a full holiday of photos in the time it takes to make coffee.</p>
-      <img id="t1img" src="img/g15.jpg" alt="" style="mix-blend-mode:normal;border-radius:24px">
-    </div>
-    <div class="tile t2 reveal">
-      <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg></div>
-      <h3>No moving parts</h3>
-      <p>3D NAND flash memory. Silent, cool and built to take knocks.</p>
-      <div class="meter"><i style="--w:92%"></i></div>
-    </div>
-    <div class="tile t3 reveal">
-      <div class="icon"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M10 6h4"/></svg></div>
-      <h3>Pocket-thin</h3>
-      <p>About the size of a credit card. Slips into a shirt pocket or camera bag.</p>
-    </div>
-    <div class="tile t4 reveal">
-      <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div>
-      <h3>Works everywhere</h3>
-      <p>No software. No setup.</p>
-      <div class="os"><span>Windows</span><span>macOS</span><span>Android</span><span>iPad</span><span>Linux</span><span>PlayStation</span><span>Xbox</span></div>
-    </div>
-    <div class="tile t5 reveal">
-      <div class="icon"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></div>
-      <h3>Aluminium shell</h3>
-      <p>CNC-cut metal body pulls heat away, so speed stays steady on long copies.</p>
-    </div>
-    <div class="tile t6 reveal">
-      <div class="txt">
-        <div class="eyebrow">Built inside out</div>
-        <h2 style="font-size:40px">Metal outside. <em>Flash inside.</em></h2>
-        <p style="margin-top:14px">A full aluminium case around a solid-state board. Nothing spins, nothing rattles, nothing to wear out.</p>
+    <div class="card c-wide rv">
+      <div class="kicker">Live link</div>
+      <div class="big">10 Gbps</div>
+      <h3>USB 3.2 Gen 2 link speed.</h3>
+      <p>Real speed depends on your port and files. Plug into a fast port to get the most out of it.</p>
+      <div class="xfer" id="xfer">
+        <div class="f"><span>holiday_2026.mov</span><span id="p1">0%</span></div><div class="bar"><i id="b1"></i></div>
+        <div class="f"><span>photos/raw/*.dng</span><span id="p2">0%</span></div><div class="bar"><i id="b2"></i></div>
       </div>
-      <img src="img/d15.jpg" alt="Exploded view of the drive" loading="lazy">
     </div>
-  </div>
-</div></section>
-
-<section id="how" style="background:var(--card);border-block:1px solid var(--line)"><div class="wrap">
-  <div class="head reveal">
-    <div class="eyebrow">How it works</div>
-    <h2>Three steps. <em>That is all.</em></h2>
-  </div>
-  <div class="steps">
-    <div class="step reveal"><h3>Plug in</h3><p>Use the included cable. USB-C or USB-A.</p></div>
-    <div class="step reveal"><h3>It shows up</h3><p>Your computer or phone sees it as a normal drive. No install.</p></div>
-    <div class="step reveal"><h3>Drag &amp; drop</h3><p>Copy files on and off like any folder.</p></div>
-  </div>
-</div></section>
-
-<section id="specs"><div class="wrap specs">
-  <img class="reveal" src="img/d14.jpg" alt="Compatible devices" loading="lazy">
-  <div class="reveal">
-    <div class="eyebrow">Specifications</div>
-    <h2 style="margin-bottom:30px">The details.</h2>
-    <table>
-      <tr><td>Type</td><td>Portable solid-state drive (SSD)</td></tr>
-      <tr><td>Interface</td><td>USB 3.2 Gen 2, USB-C port</td></tr>
-      <tr><td>Memory</td><td>3D NAND flash</td></tr>
-      <tr><td>Body</td><td>Brushed aluminium alloy</td></tr>
-      <tr><td>Colours</td><td>Golden, Black, Blue, Red</td></tr>
-      <tr><td>Works with</td><td>Windows, macOS, Linux, Android, iPadOS, PlayStation, Xbox</td></tr>
-      <tr><td>In the box</td><td>Drive, USB cable</td></tr>
-      <tr><td>Returns</td><td>30 days</td></tr>
-    </table>
+    <div class="card rv"><div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg></div><h3>3D NAND flash</h3><p>Stacked flash memory. Silent, cool, and nothing to wear out mechanically.</p></div>
+    <div class="card rv"><div class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/></svg></div><h3>Thinner than a phone</h3><p>Credit-card footprint. Lives in a pocket, wallet slot or camera bag.</p></div>
+    <div class="card rv"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></div><h3>Aluminium armour</h3><p>CNC-cut metal shell pulls heat away, so long copies stay steady.</p></div>
+    <div class="card rv"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></div><h3>Plug &amp; play</h3><p>No apps. No drivers.</p>
+      <div class="os"><span>Windows</span><span>macOS</span><span>Linux</span><span>Android</span><span>iPad</span><span>PS5</span><span>Xbox</span></div></div>
+    <div class="card c-wide c-img rv"><div class="t"><div class="kicker">Everywhere</div><h3 style="font-size:34px;margin-top:14px">One drive.<br>Every device.</h3><p>Moves files between your laptop, phone, tablet and console with one cable.</p></div><img src="img/d14.jpg" alt="Devices the drive works with" loading="lazy"></div>
   </div>
 </div></section>
 
 <section style="padding-top:0"><div class="wrap">
-  <div class="head reveal"><div class="eyebrow">Four finishes</div><h2>Pick your <em>colour.</em></h2></div>
+  <div class="head rv"><div class="kicker">// Setup</div><h2>Three steps. <span>That's it.</span></h2></div>
+  <div class="steps">
+    <div class="step rv"><span class="n">01</span><h3>Plug in</h3><p>USB-C cable in the box.</p></div>
+    <div class="step rv"><span class="n">02</span><h3>It appears</h3><p>Shows up as a normal drive. No install.</p></div>
+    <div class="step rv"><span class="n">03</span><h3>Drag &amp; drop</h3><p>Copy files like any folder.</p></div>
+  </div>
+</div></section>
+
+<section id="specs" style="padding-top:0"><div class="wrap">
+  <div class="head rv"><div class="kicker">// Spec sheet</div><h2>The details.</h2></div>
+  <div class="term rv">
+    <div class="top"><i></i><i></i><i></i><span>slab --specs</span></div>
+    <dl>
+      <dt>type</dt><dd>Portable solid-state drive</dd>
+      <dt>interface</dt><dd>USB 3.2 Gen 2 · USB-C port</dd>
+      <dt>memory</dt><dd>3D NAND flash</dd>
+      <dt>body</dt><dd>Brushed aluminium alloy</dd>
+      <dt>finishes</dt><dd>Golden · Black · Blue · Red</dd>
+      <dt>works_with</dt><dd>Windows · macOS · Linux · Android · iPadOS · PlayStation · Xbox</dd>
+      <dt>in_the_box</dt><dd>Drive · USB cable</dd>
+      <dt>returns</dt><dd>30 days</dd>
+    </dl>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="head rv"><div class="kicker">// Finishes</div><h2>Pick your <span>colour.</span></h2></div>
   <div class="colors" id="colorgrid"></div>
 </div></section>
 
-<section id="faq" style="padding-top:0"><div class="wrap" style="max-width:820px">
-  <div class="head reveal"><div class="eyebrow">Questions</div><h2>Good to know.</h2></div>
+<section id="faq" style="padding-top:0"><div class="wrap" style="max-width:860px">
+  <div class="head rv"><div class="kicker">// FAQ</div><h2>Good to know.</h2></div>
   <details><summary>Do I need to install anything?</summary><p>No. Plug it in and it shows up as a drive on most computers, phones and consoles.</p></details>
-  <details><summary>Will it work with my phone?</summary><p>Yes, on Android phones and iPads with a USB-C port. Use the files app to copy things across.</p></details>
-  <details><summary>How fast is it really?</summary><p>Real speed depends on the port you plug into. For the best speed, use a USB 3.2 Gen 2 (10 Gbps) port and the included cable.</p></details>
+  <details><summary>Will it work with my phone?</summary><p>Yes — Android phones and iPads with USB-C. Use the Files app to copy things across.</p></details>
+  <details><summary>How fast is it really?</summary><p>It depends on the port you plug into. For the best speed, use a USB 3.2 Gen 2 (10 Gbps) port and the cable in the box.</p></details>
   <details><summary>What if I don't like it?</summary><p>Send it back within 30 days for a refund.</p></details>
   <details><summary>How long does shipping take?</summary><p>Orders leave in 1–2 business days. You get a tracking link by email.</p></details>
 </div></section>
 
 <div class="wrap">
-  <div class="final reveal">
-    <div>
-      <div class="eyebrow" style="color:var(--accent-soft)">Holiday price</div>
-      <h2>Half price. <em style="color:var(--accent-soft)">Full pocket.</em></h2>
-      <p>$55 instead of $110 — while stock lasts.</p>
-      <button class="add" onclick="document.getElementById('buy').scrollIntoView({behavior:'smooth'})">Choose your colour</button>
-    </div>
-    <img id="finalimg" src="img/g15.jpg" alt="" style="border-radius:24px">
+  <div class="final rv">
+    <div class="kicker">// Holiday drop</div>
+    <h2>Half price.<br><span>Full pocket.</span></h2>
+    <p>$55 instead of $110 — while stock lasts.</p>
+    <button class="add" onclick="document.getElementById('top').scrollIntoView({behavior:'smooth'})">Choose your finish</button>
+    <img id="finalimg" src="img/cut_g15.png" alt="">
   </div>
-  <footer><span>© 2026 slab.</span><span>Shipping · Returns · Contact · Privacy</span></footer>
+  <footer><span>© 2026 SLAB</span><span>SHIPPING · RETURNS · CONTACT · PRIVACY</span></footer>
 </div>
 
-<div class="sticky" id="sticky"><span class="dot" id="sdot"></span><span>Slab SSD</span><b>$55</b><button onclick="document.getElementById('add').click()">Add to cart</button></div>
-<div class="toast" id="toast"><img id="timg" src="img/g15.jpg" alt=""><div><b>Added to cart</b><br><span class="small" id="ttxt"></span></div></div>
+<div class="sticky" id="sticky"><img id="simg" src="img/cut_g15.png" alt=""><span>Slab SSD · <b id="sname">Golden</b></span><b>$55</b><button onclick="document.getElementById('add').click()">Add to cart</button></div>
+<div class="toast" id="toast"><img id="timg" src="img/cut_g15.png" alt=""><div><b>Added to cart</b><small id="ttxt"></small></div></div>
 
 <script>
 const C={
-  golden:{name:"Golden",img:"img/g15.jpg",accent:"#b8893c",soft:"#efe3cc",bg:"#f3f0ea"},
-  black:{name:"Black",img:"img/g1.jpg",accent:"#3c3a36",soft:"#dedad3",bg:"#efeeec"},
-  blue:{name:"Blue",img:"img/g16.jpg",accent:"#1f6fa8",soft:"#d6e7f3",bg:"#eef2f5"},
-  red:{name:"Red",img:"img/g17.jpg",accent:"#b3221f",soft:"#f3d9d6",bg:"#f5efed"}
+  golden:{name:"Golden",img:"img/cut_g15.png",a:"#e0b46a",a2:"#ff8a3d",glow:"rgba(224,180,106,.45)",rgb:[224,180,106]},
+  black:{name:"Black",img:"img/cut_g1.png",a:"#c9ccd6",a2:"#7d8396",glow:"rgba(180,190,215,.30)",rgb:[200,205,220]},
+  blue:{name:"Blue",img:"img/cut_g16.png",a:"#5cc8ff",a2:"#4a6bff",glow:"rgba(80,170,255,.45)",rgb:[92,200,255]},
+  red:{name:"Red",img:"img/cut_g17.png",a:"#ff5a4e",a2:"#ff2d7a",glow:"rgba(255,80,70,.42)",rgb:[255,90,78]}
 };
-const $=s=>document.querySelector(s), root=document.documentElement;
-let color="golden", qty=1, cart=0;
+const $=s=>document.querySelector(s),R=document.documentElement;
+let color="golden",qty=1,cart=0,rgb=C.golden.rgb;
 
-// thumbs + colour grid
-const thumbs=$("#thumbs"), grid=$("#colorgrid");
-Object.entries(C).forEach(([k,v])=>{
-  thumbs.insertAdjacentHTML("beforeend",`<button data-c="${k}" aria-label="${v.name}"><img src="${v.img}" alt=""></button>`);
-  grid.insertAdjacentHTML("beforeend",`<button data-c="${k}" class="reveal"><img src="${v.img}" alt="${v.name} drive" loading="lazy">${v.name}</button>`);
-});
+// split headline into animated words
+(()=>{const h=$("#h1");let d=0;h.querySelectorAll("*").forEach(()=>{});
+  const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(w=>{if(!w.trim()){f.append(w);return}const s=document.createElement("span");s.textContent=w;s.style.animationDelay=(d+=.08)+"s";f.append(s)});c.replaceWith(f)}else if(c.nodeName!=="BR")walk(c)})};walk(h)})();
+
+// colour grid
+Object.entries(C).forEach(([k,v])=>$("#colorgrid").insertAdjacentHTML("beforeend",`<button data-c="${k}" class="rv"><img src="${v.img}" alt="${v.name} drive" loading="lazy">${v.name}<small>Brushed aluminium</small></button>`));
 
 function pick(k,scroll){
-  color=k; const v=C[k], m=$("#main");
-  m.classList.add("out");
-  setTimeout(()=>{m.src=v.img;m.onload=()=>m.classList.remove("out")},220);
-  ["#t1img","#finalimg","#timg"].forEach(s=>$(s).src=v.img);
-  root.style.setProperty("--accent",v.accent);
-  root.style.setProperty("--accent-soft",v.soft);
-  root.style.setProperty("--bg",v.bg);
-  $("#cname").textContent=v.name;
-  $("#sdot").style.background=v.accent;
-  document.querySelectorAll("[data-c]").forEach(b=>b.classList.toggle("on",b.dataset.c===k&&!b.closest("#colorgrid")));
-  if(scroll) $("#buy").scrollIntoView({behavior:"smooth"});
+  color=k;const v=C[k],m=$("#main");rgb=v.rgb;
+  m.classList.add("out");setTimeout(()=>{m.src=v.img;m.onload=()=>m.classList.remove("out")},260);
+  ["#finalimg","#timg","#simg"].forEach(s=>$(s).src=v.img);
+  R.style.setProperty("--a",v.a);R.style.setProperty("--a2",v.a2);R.style.setProperty("--glow",v.glow);
+  $("#cname").textContent=$("#sname").textContent=v.name;
+  document.querySelectorAll(".sw").forEach(b=>b.classList.toggle("on",b.dataset.c===k));
+  if(scroll)$("#top").scrollIntoView({behavior:"smooth"});
 }
-document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-c]"); if(!b) return;
-  pick(b.dataset.c, !!b.closest("#colorgrid"));
-});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b)pick(b.dataset.c,!!b.closest("#colorgrid"))});
 
-// qty + cart
+// cart (demo)
 const upd=()=>{$("#q").textContent=qty;$("#add").textContent=`Add to cart — $${55*qty}`};
 $("#plus").onclick=()=>{qty=Math.min(9,qty+1);upd()};
 $("#minus").onclick=()=>{qty=Math.max(1,qty-1);upd()};
-$("#add").onclick=()=>{
-  cart+=qty; const c=$("#count"); c.textContent=cart; c.classList.add("pop"); setTimeout(()=>c.classList.remove("pop"),300);
-  const a=$("#add"); a.classList.add("done"); a.textContent="✓ Added"; setTimeout(()=>{a.classList.remove("done");upd()},1400);
-  $("#ttxt").textContent=`${qty} × Slab SSD, ${C[color].name}`;
-  const t=$("#toast"); t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2600);
-};
+$("#add").onclick=()=>{cart+=qty;const c=$("#count");c.textContent=cart;c.classList.add("pop");setTimeout(()=>c.classList.remove("pop"),300);
+  const a=$("#add");a.textContent="✓ Added";setTimeout(upd,1400);
+  $("#ttxt").textContent=`${qty} × Slab SSD · ${C[color].name}`;
+  const t=$("#toast");t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600)};
 
-// 3D tilt on hero image
-const st=$("#stage");
-st.addEventListener("mousemove",e=>{
-  const r=st.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
-  $("#main").style.transform=`rotateY(${x*14}deg) rotateX(${-y*14}deg) scale(1.04)`;
-});
-st.addEventListener("mouseleave",()=>$("#main").style.transform="");
+// 3D tilt
+const st=$("#stage"),pr=$("#prod");
+st.addEventListener("mousemove",e=>{const r=st.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;pr.style.transform=`rotateY(${x*24}deg) rotateX(${-y*20}deg)`});
+st.addEventListener("mouseleave",()=>pr.style.transform="");
 
-// reveal on scroll
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.15});
-document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+// card spotlight
+document.querySelectorAll(".card").forEach(c=>c.addEventListener("mousemove",e=>{const r=c.getBoundingClientRect();c.style.setProperty("--mx",e.clientX-r.left+"px");c.style.setProperty("--my",e.clientY-r.top+"px")}));
 
-// sticky bar after hero
+// reveal
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);if(e.target.querySelector("#xfer"))runXfer()}}),{threshold:.12});
+document.querySelectorAll(".rv").forEach(el=>io.observe(el));
+
+// transfer demo
+function runXfer(){[["#b1","#p1",2600],["#b2","#p2",3800]].forEach(([b,p,d])=>{const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);$(b).style.width=e*100+"%";$(p).textContent=k<1?Math.round(e*100)+"%":"✓ done";if(k<1)requestAnimationFrame(f);else setTimeout(()=>{const t1=performance.now();requestAnimationFrame(function g(t){})},0)})(t0)})}
+
+// sticky bar
 new IntersectionObserver(([e])=>$("#sticky").classList.toggle("show",!e.isIntersecting&&e.boundingClientRect.top<0)).observe($("#add"));
+
+// particle data-field
+(()=>{const cv=$("#field"),x=cv.getContext("2d");let W,H,P=[],mx=-999,my=-999;const dpr=Math.min(devicePixelRatio,1.5);
+  const rs=()=>{W=cv.width=innerWidth*dpr;H=cv.height=innerHeight*dpr;cv.style.width=innerWidth+"px";cv.style.height=innerHeight+"px";
+    P=Array.from({length:Math.min(90,Math.floor(innerWidth/14))},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25*dpr,vy:(Math.random()-.5)*.25*dpr}))};
+  rs();addEventListener("resize",rs);addEventListener("mousemove",e=>{mx=e.clientX*dpr;my=e.clientY*dpr});
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  (function loop(){x.clearRect(0,0,W,H);const[r,g,b]=rgb,L=130*dpr;
+    for(const p of P){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
+      const dx=p.x-mx,dy=p.y-my,dm=Math.hypot(dx,dy);if(dm<160*dpr){p.x+=dx/dm*.8;p.y+=dy/dm*.8}
+      x.fillStyle=`rgba(${r},${g},${b},.55)`;x.fillRect(p.x,p.y,1.6*dpr,1.6*dpr)}
+    for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],c=P[j],d=Math.hypot(a.x-c.x,a.y-c.y);
+      if(d<L){x.strokeStyle=`rgba(${r},${g},${b},${(1-d/L)*.16})`;x.lineWidth=dpr*.7;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(c.x,c.y);x.stroke()}}
+    requestAnimationFrame(loop)})()})();
 
 pick("golden");
 </script>
